@@ -11,15 +11,23 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 const String workerUrl =
     'https://afghani-exchange-api.abdullah-alingari.workers.dev/api/rates';
 
-// د Google ازمایښتي Banner اعلان ID
+// Google test Banner Ad Unit ID
 const String testBannerAdUnitId =
     'ca-app-pub-3940256099942544/9214589741';
+
+// که AdMob فعال نه شي، اپلیکیشن بیا هم کار کوي.
+bool adsInitialized = false;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // د AdMob فعالول
-  await MobileAds.instance.initialize();
+  try {
+    await MobileAds.instance.initialize();
+    adsInitialized = true;
+  } catch (e) {
+    debugPrint('AdMob initialization failed: $e');
+    adsInitialized = false;
+  }
 
   runApp(const AfghaniExchangeApp());
 }
@@ -165,12 +173,16 @@ class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
   }
 
   Future<void> loadSettings() async {
-    final p = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      language = p.getString('language') ?? 'ps';
-      darkMode = p.getBool('darkMode') ?? false;
-    });
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() {
+        language = p.getString('language') ?? 'ps';
+        darkMode = p.getBool('darkMode') ?? false;
+      });
+    } catch (e) {
+      debugPrint('Settings load error: $e');
+    }
   }
 
   Future<void> setLanguage(String value) async {
@@ -257,7 +269,6 @@ class _HomePageState extends State<HomePage> {
   String fromCurrency = 'USD';
   String toCurrency = 'AFN';
 
-  // AdMob Banner اعلان
   BannerAd? bannerAd;
   bool bannerReady = false;
   bool bannerRequested = false;
@@ -317,46 +328,55 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> loadBannerAd() async {
-    final width = MediaQuery.of(context).size.width.truncate();
+    if (!adsInitialized || !mounted) return;
 
-    final adaptiveSize =
-        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-      width,
-    );
+    try {
+      final width = MediaQuery.of(context).size.width.truncate();
+      final adaptiveSize =
+          await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+        width,
+      );
 
-    if (!mounted || adaptiveSize == null) return;
+      if (!mounted || adaptiveSize == null) return;
 
-    final ad = BannerAd(
-      adUnitId: testBannerAdUnitId,
-      request: const AdRequest(),
-      size: adaptiveSize,
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          if (!mounted) {
-            ad.dispose();
-            return;
-          }
-
-          setState(() {
-            bannerAd = ad as BannerAd;
-            bannerReady = true;
-          });
-        },
-        onAdFailedToLoad: (ad, error) {
-          ad.dispose();
-
-          if (mounted) {
+      final ad = BannerAd(
+        adUnitId: testBannerAdUnitId,
+        request: const AdRequest(),
+        size: adaptiveSize,
+        listener: BannerAdListener(
+          onAdLoaded: (ad) {
+            if (!mounted) {
+              ad.dispose();
+              return;
+            }
             setState(() {
-              bannerAd = null;
-              bannerReady = false;
+              bannerAd = ad as BannerAd;
+              bannerReady = true;
             });
-          }
-        },
-      ),
-    );
+          },
+          onAdFailedToLoad: (ad, error) {
+            debugPrint('Banner ad failed: $error');
+            ad.dispose();
+            if (mounted) {
+              setState(() {
+                bannerAd = null;
+                bannerReady = false;
+              });
+            }
+          },
+        ),
+      );
 
-    bannerAd = ad;
-    await ad.load();
+      bannerAd = ad;
+      await ad.load();
+    } catch (e) {
+      debugPrint('Banner ad error: $e');
+      bannerAd?.dispose();
+      bannerAd = null;
+      if (mounted) {
+        setState(() => bannerReady = false);
+      }
+    }
   }
 
   @override
@@ -370,10 +390,14 @@ class _HomePageState extends State<HomePage> {
       SharedPreferences.getInstance();
 
   Future<void> loadPhoto() async {
-    final p = await prefs;
-    final path = p.getString('developerPhoto');
-    if (path != null && File(path).existsSync() && mounted) {
-      setState(() => photoPath = path);
+    try {
+      final p = await prefs;
+      final path = p.getString('developerPhoto');
+      if (path != null && File(path).existsSync() && mounted) {
+        setState(() => photoPath = path);
+      }
+    } catch (e) {
+      debugPrint('Photo load error: $e');
     }
   }
 
@@ -406,13 +430,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> loadCachedRates() async {
-    final p = await prefs;
-    final cached = p.getString('cachedRates');
-    if (cached == null) return;
-
     try {
+      final p = await prefs;
+      final cached = p.getString('cachedRates');
+      if (cached == null) return;
+
       final data = jsonDecode(cached);
       if (data is! Map || !mounted) return;
+
       setState(() {
         markets = data['markets'] is Map
             ? Map<String, dynamic>.from(data['markets'])
@@ -422,10 +447,14 @@ class _HomePageState extends State<HomePage> {
         worldUpdatedAt = '${data['worldUpdatedAt'] ?? ''}';
         worldIsStale = data['worldIsStale'] == true;
       });
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Cached rates error: $e');
+    }
   }
 
   Future<void> fetchRates() async {
+    if (loading) return;
+
     if (mounted) {
       setState(() {
         loading = true;
@@ -454,6 +483,7 @@ class _HomePageState extends State<HomePage> {
       final newMarkets = receivedMarkets is Map
           ? Map<String, dynamic>.from(receivedMarkets)
           : <String, dynamic>{};
+
       final newWorld = receivedWorld is List
           ? receivedWorld
           : <dynamic>[];
@@ -485,6 +515,7 @@ class _HomePageState extends State<HomePage> {
         error = '';
       });
     } catch (e) {
+      debugPrint('Rates fetch error: $e');
       if (!mounted) return;
       setState(() {
         loading = false;
@@ -541,8 +572,7 @@ class _HomePageState extends State<HomePage> {
     for (final item in world) {
       if (item is Map &&
           '${item['code'] ?? ''}'.toUpperCase() == code.toUpperCase()) {
-        return toNumber(item['afnPerUnit']) ??
-            toNumber(item['rate']);
+        return toNumber(item['afnPerUnit']) ?? toNumber(item['rate']);
       }
     }
     return null;
@@ -554,9 +584,7 @@ class _HomePageState extends State<HomePage> {
     for (final row in selectedRows) {
       final rowCode = marketCurrencyCode('${row['label'] ?? ''}');
       if (rowCode == code.toUpperCase()) {
-        final value = toNumber(
-          useSell ? row['sell'] : row['buy'],
-        );
+        final value = toNumber(useSell ? row['sell'] : row['buy']);
         final unit = toNumber(row['unit']) ?? 1;
 
         if (value != null && unit > 0) {
@@ -632,10 +660,7 @@ class _HomePageState extends State<HomePage> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               width: 150,
-              margin: const EdgeInsets.symmetric(
-                horizontal: 5,
-                vertical: 8,
-              ),
+              margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: color,
@@ -654,11 +679,8 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.account_balance,
-                    color: Colors.white,
-                    size: 25,
-                  ),
+                  const Icon(Icons.account_balance,
+                      color: Colors.white, size: 25),
                   const SizedBox(height: 7),
                   Text(
                     entry.value[lang] ?? entry.value['en']!,
@@ -704,9 +726,7 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.all(14),
           decoration: const BoxDecoration(
             color: Color(0xff087d50),
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(14),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
           ),
           child: Row(
             children: [
@@ -729,10 +749,7 @@ class _HomePageState extends State<HomePage> {
                       : rateType == 'indicative'
                           ? tr('اټکلي', 'تقریبی', 'Indicative')
                           : tr('بازار', 'بازار', 'Market'),
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 10),
                 ),
             ],
           ),
@@ -762,10 +779,7 @@ class _HomePageState extends State<HomePage> {
           ),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 12),
-          padding: const EdgeInsets.symmetric(
-            vertical: 12,
-            horizontal: 10,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           child: Row(
             children: [
@@ -774,16 +788,12 @@ class _HomePageState extends State<HomePage> {
                 child: Text(tr('اسعار', 'ارز', 'Currency')),
               ),
               Expanded(
-                child: Text(
-                  tr('پېر', 'خرید', 'Buy'),
-                  textAlign: TextAlign.center,
-                ),
+                child: Text(tr('پېر', 'خرید', 'Buy'),
+                    textAlign: TextAlign.center),
               ),
               Expanded(
-                child: Text(
-                  tr('پلور', 'فروش', 'Sell'),
-                  textAlign: TextAlign.center,
-                ),
+                child: Text(tr('پلور', 'فروش', 'Sell'),
+                    textAlign: TextAlign.center),
               ),
             ],
           ),
@@ -795,16 +805,11 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.all(22),
               child: Text(
                 loading
-                    ? tr(
-                        'معلومات ترلاسه کېږي...',
-                        'در حال دریافت معلومات...',
-                        'Loading rates...',
-                      )
-                    : tr(
-                        'د دې بازار نرخونه اوس نشته',
+                    ? tr('معلومات ترلاسه کېږي...', 'در حال دریافت معلومات...',
+                        'Loading rates...')
+                    : tr('د دې بازار نرخونه اوس نشته',
                         'نرخ این بازار موجود نیست',
-                        'No rates available for this market',
-                      ),
+                        'No rates available for this market'),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -825,10 +830,7 @@ class _HomePageState extends State<HomePage> {
 
           return Container(
             margin: const EdgeInsets.symmetric(horizontal: 12),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 13,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
             decoration: BoxDecoration(
               color: index.isEven
                   ? Theme.of(context).cardColor
@@ -837,9 +839,7 @@ class _HomePageState extends State<HomePage> {
                       .surfaceContainerHighest
                       .withOpacity(.35),
               border: Border(
-                bottom: BorderSide(
-                  color: Theme.of(context).dividerColor,
-                ),
+                bottom: BorderSide(color: Theme.of(context).dividerColor),
               ),
             ),
             child: Row(
@@ -848,10 +848,7 @@ class _HomePageState extends State<HomePage> {
                   flex: 3,
                   child: Row(
                     children: [
-                      Text(
-                        flag,
-                        style: const TextStyle(fontSize: 26),
-                      ),
+                      Text(flag, style: const TextStyle(fontSize: 26)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -877,11 +874,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                             if (unit > 1)
                               Text(
-                                tr(
-                                  'د هر واحد نرخ',
-                                  'نرخ هر واحد',
-                                  'Per unit',
-                                ),
+                                tr('د هر واحد نرخ', 'نرخ هر واحد', 'Per unit'),
                                 style: const TextStyle(fontSize: 9),
                               ),
                           ],
@@ -952,11 +945,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                       Text(
-                        tr(
-                          'د اسعارو نرخونه',
-                          'نرخ اسعار',
-                          'Currency exchange rates',
-                        ),
+                        tr('د اسعارو نرخونه', 'نرخ اسعار',
+                            'Currency exchange rates'),
                         style: const TextStyle(color: Colors.white70),
                       ),
                     ],
@@ -973,16 +963,10 @@ class _HomePageState extends State<HomePage> {
           if (!offline && error.isNotEmpty) notice(error, Colors.orange),
           if (updatedAt.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
               child: Text(
                 '${tr('وروستی تازه کول', 'آخرین بروزرسانی', 'Last checked')}: ${formatDate(updatedAt)}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey,
-                ),
+                style: const TextStyle(fontSize: 11, color: Colors.grey),
               ),
             ),
           marketSelector(),
@@ -1008,24 +992,15 @@ class _HomePageState extends State<HomePage> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              tr(
-                'د نړۍ ټول موجود اسعار',
-                'تمام ارزهای موجود جهان',
-                'World currencies',
-              ),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
-              ),
+              tr('د نړۍ ټول موجود اسعار', 'تمام ارزهای موجود جهان',
+                  'World currencies'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
             ),
           ),
           if (worldIsStale)
             notice(
-              tr(
-                'د نړۍ نرخونه تازه نه دي.',
-                'نرخ‌های جهانی تازه نیستند.',
-                'World rates are not fresh.',
-              ),
+              tr('د نړۍ نرخونه تازه نه دي.', 'نرخ‌های جهانی تازه نیستند.',
+                  'World rates are not fresh.'),
               Colors.orange,
             ),
           if (worldUpdatedAt.isNotEmpty)
@@ -1033,21 +1008,15 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.all(12),
               child: Text(
                 '${tr('د نړۍ د نرخونو وخت', 'زمان نرخ‌های جهانی', 'World rates update')}: ${formatDate(worldUpdatedAt)}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey,
-                ),
+                style: const TextStyle(fontSize: 11, color: Colors.grey),
               ),
             ),
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(20),
               child: Text(
-                tr(
-                  'اوس مهال معلومات نشته',
-                  'معلومات موجود نیست',
-                  'No data available',
-                ),
+                tr('اوس مهال معلومات نشته', 'معلومات موجود نیست',
+                    'No data available'),
               ),
             ),
           ...items.map((item) {
@@ -1055,15 +1024,10 @@ class _HomePageState extends State<HomePage> {
             final rate = item['afnPerUnit'] ?? item['rate'];
 
             return Card(
-              margin: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 3,
-              ),
+              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
               child: ListTile(
-                leading: Text(
-                  flags[code] ?? '🌐',
-                  style: const TextStyle(fontSize: 28),
-                ),
+                leading: Text(flags[code] ?? '🌐',
+                    style: const TextStyle(fontSize: 28)),
                 title: Text(
                   '$code/AFN',
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -1121,15 +1085,8 @@ class _HomePageState extends State<HomePage> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          tr(
-            'د اسعارو تبدیلول',
-            'تبدیل اسعار',
-            'Currency converter',
-          ),
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 21,
-          ),
+          tr('د اسعارو تبدیلول', 'تبدیل اسعار', 'Currency converter'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 21),
         ),
         const SizedBox(height: 15),
         Card(
@@ -1152,11 +1109,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 16),
                 currencyDropdown(
                   value: fromCurrency,
-                  label: tr(
-                    'له کوم اسعارو',
-                    'از کدام ارز',
-                    'From currency',
-                  ),
+                  label: tr('له کوم اسعارو', 'از کدام ارز', 'From currency'),
                   onChanged: (v) {
                     if (v != null) setState(() => fromCurrency = v);
                   },
@@ -1175,11 +1128,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 12),
                 currencyDropdown(
                   value: toCurrency,
-                  label: tr(
-                    'کوم اسعارو ته',
-                    'به کدام ارز',
-                    'To currency',
-                  ),
+                  label: tr('کوم اسعارو ته', 'به کدام ارز', 'To currency'),
                   onChanged: (v) {
                     if (v != null) setState(() => toCurrency = v);
                   },
@@ -1190,10 +1139,7 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xff07834f),
-                        Color(0xff13a66a),
-                      ],
+                      colors: [Color(0xff07834f), Color(0xff13a66a)],
                     ),
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -1205,9 +1151,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        result == null
-                            ? '—'
-                            : '${money(result)} $toCurrency',
+                        result == null ? '—' : '${money(result)} $toCurrency',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.white,
@@ -1232,15 +1176,10 @@ class _HomePageState extends State<HomePage> {
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Text(
-                      tr(
-                        'یادونه: نړیوال نرخونه زاړه دي.',
-                        'توجه: نرخ‌های جهانی قدیمی هستند.',
-                        'Note: World reference rates are stale.',
-                      ),
-                      style: const TextStyle(
-                        color: Colors.orange,
-                        fontSize: 12,
-                      ),
+                      tr('یادونه: نړیوال نرخونه زاړه دي.',
+                          'توجه: نرخ‌های جهانی قدیمی هستند.',
+                          'Note: World reference rates are stale.'),
+                      style: const TextStyle(color: Colors.orange, fontSize: 12),
                     ),
                   ),
               ],
@@ -1258,10 +1197,7 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.all(16),
           child: Text(
             tr('تنظیمات', 'تنظیمات', 'Settings'),
-            style: const TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
           ),
         ),
         SwitchListTile(
@@ -1328,11 +1264,7 @@ class _HomePageState extends State<HomePage> {
               backgroundImage:
                   photoPath != null ? FileImage(File(photoPath!)) : null,
               child: photoPath == null
-                  ? const Icon(
-                      Icons.person,
-                      size: 60,
-                      color: Colors.white,
-                    )
+                  ? const Icon(Icons.person, size: 60, color: Colors.white)
                   : null,
             ),
           ),
@@ -1341,27 +1273,18 @@ class _HomePageState extends State<HomePage> {
           child: TextButton.icon(
             onPressed: changePhoto,
             icon: const Icon(Icons.camera_alt),
-            label: Text(
-              tr('عکس بدل کړئ', 'تغییر عکس', 'Change photo'),
-            ),
+            label: Text(tr('عکس بدل کړئ', 'تغییر عکس', 'Change photo')),
           ),
         ),
         const Center(
           child: Text(
             'Abdullah Eman',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
         ),
         Center(
           child: Text(
-            tr(
-              'د اپلیکیشن جوړوونکی',
-              'سازنده اپلیکیشن',
-              'App Developer',
-            ),
+            tr('د اپلیکیشن جوړوونکی', 'سازنده اپلیکیشن', 'App Developer'),
           ),
         ),
         const SizedBox(height: 20),
@@ -1372,11 +1295,7 @@ class _HomePageState extends State<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr(
-                    'د افغانۍ تاریخ',
-                    'تاریخ افغانی',
-                    'History of the Afghani',
-                  ),
+                  tr('د افغانۍ تاریخ', 'تاریخ افغانی', 'History of the Afghani'),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
@@ -1404,11 +1323,8 @@ class _HomePageState extends State<HomePage> {
                 const Text('🇦🇫', style: TextStyle(fontSize: 38)),
                 const SizedBox(height: 8),
                 Text(
-                  tr(
-                    'افغانۍ زموږ ملي هویت دی!',
-                    'افغانی هویت ملی ماست!',
-                    'The Afghani is our national identity!',
-                  ),
+                  tr('افغانۍ زموږ ملي هویت دی!', 'افغانی هویت ملی ماست!',
+                      'The Afghani is our national identity!'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
@@ -1459,10 +1375,7 @@ class _HomePageState extends State<HomePage> {
         centerTitle: false,
         title: const Text(
           '🇦🇫 Afghani Exchange',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
