@@ -6,12 +6,20 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 const String workerUrl =
     'https://afghani-exchange-api.abdullah-alingari.workers.dev/api/rates';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await MobileAds.instance.initialize();
+  } catch (e) {
+    debugPrint('AdMob initialization error: $e');
+  }
+
   runApp(const AfghaniExchangeApp());
 }
 
@@ -167,6 +175,74 @@ String formatRate(dynamic value) {
       : number.toStringAsFixed(4);
 }
 
+// Google official test banner ad
+class AdBanner extends StatefulWidget {
+  const AdBanner({super.key});
+
+  @override
+  State<AdBanner> createState() => _AdBannerState();
+}
+
+class _AdBannerState extends State<AdBanner> {
+  BannerAd? bannerAd;
+  bool loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadBanner();
+  }
+
+  void loadBanner() {
+    final ad = BannerAd(
+      adUnitId: 'ca-app-pub-3940256099942544/6300978111',
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (!mounted) {
+            ad.dispose();
+            return;
+          }
+          setState(() => loaded = true);
+        },
+        onAdFailedToLoad: (ad, error) {
+          debugPrint('Banner ad failed: $error');
+          ad.dispose();
+          if (mounted) {
+            setState(() {
+              bannerAd = null;
+              loaded = false;
+            });
+          }
+        },
+      ),
+    );
+
+    bannerAd = ad;
+    ad.load();
+  }
+
+  @override
+  void dispose() {
+    bannerAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!loaded || bannerAd == null) {
+      return const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      width: bannerAd!.size.width.toDouble(),
+      height: bannerAd!.size.height.toDouble(),
+      child: AdWidget(ad: bannerAd!),
+    );
+  }
+}
+
 class AfghaniExchangeApp extends StatefulWidget {
   const AfghaniExchangeApp({super.key});
 
@@ -186,13 +262,19 @@ class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
   }
 
   Future<void> loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      language = prefs.getString('language') ?? 'ps';
-      darkMode = prefs.getBool('darkMode') ?? false;
-      loaded = true;
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() {
+        language = prefs.getString('language') ?? 'ps';
+        darkMode = prefs.getBool('darkMode') ?? false;
+        loaded = true;
+      });
+    } catch (e) {
+      debugPrint('Settings error: $e');
+      if (!mounted) return;
+      setState(() => loaded = true);
+    }
   }
 
   Future<void> updateLanguage(String value) async {
@@ -214,7 +296,9 @@ class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
     if (!loaded) {
       return const MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: Scaffold(body: Center(child: CircularProgressIndicator())),
+        home: Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
       );
     }
 
@@ -308,21 +392,25 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> loadSavedData() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedHistory = prefs.getString('history');
-    if (!mounted) return;
-    setState(() {
-      if (savedHistory != null) {
-        try {
-          history = List<Map<String, dynamic>>.from(
-            jsonDecode(savedHistory),
-          );
-        } catch (_) {
-          history = [];
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedHistory = prefs.getString('history');
+      if (!mounted) return;
+      setState(() {
+        if (savedHistory != null) {
+          try {
+            history = List<Map<String, dynamic>>.from(
+              jsonDecode(savedHistory),
+            );
+          } catch (_) {
+            history = [];
+          }
         }
-      }
-      developerPhoto = prefs.getString('developerPhoto');
-    });
+        developerPhoto = prefs.getString('developerPhoto');
+      });
+    } catch (e) {
+      debugPrint('Saved data error: $e');
+    }
   }
 
   Future<void> saveHistory() async {
@@ -495,6 +583,8 @@ class _HomePageState extends State<HomePage> {
             ratesTable(),
           const SizedBox(height: 18),
           converterCard(),
+          const SizedBox(height: 15),
+          const Center(child: AdBanner()),
           if (lastUpdate != null) ...[
             const SizedBox(height: 12),
             Center(
@@ -618,21 +708,16 @@ class _HomePageState extends State<HomePage> {
                 final row = item is Map
                     ? Map<String, dynamic>.from(item)
                     : <String, dynamic>{};
-                final label = (row['label'] ?? row['currency'] ?? '').toString();
+                final label =
+                    (row['label'] ?? row['currency'] ?? '').toString();
                 final currency = label.split('/').first;
                 final flag = flags[currency] ?? '🌍';
 
                 return DataRow(
                   cells: [
-                    DataCell(
-                      Text('$flag  $label'),
-                    ),
-                    DataCell(
-                      Text(formatRate(row['buy'] ?? '-')),
-                    ),
-                    DataCell(
-                      Text(formatRate(row['sell'] ?? '-')),
-                    ),
+                    DataCell(Text('$flag  $label')),
+                    DataCell(Text(formatRate(row['buy'] ?? '-'))),
+                    DataCell(Text(formatRate(row['sell'] ?? '-'))),
                   ],
                 );
               }).toList(),
