@@ -6,12 +6,21 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 const String workerUrl =
     'https://afghani-exchange-api.abdullah-alingari.workers.dev/api/rates';
 
-void main() {
+// د Google ازمایښتي Banner اعلان ID
+const String testBannerAdUnitId =
+    'ca-app-pub-3940256099942544/9214589741';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // د AdMob فعالول
+  await MobileAds.instance.initialize();
+
   runApp(const AfghaniExchangeApp());
 }
 
@@ -100,7 +109,6 @@ double? toNumber(dynamic value) {
   return n;
 }
 
-// ټول نرخونه دوه اعشاریو ته ښودل کېږي.
 String money(dynamic value, {int decimals = 2}) {
   final n = toNumber(value);
   return n == null ? '—' : n.toStringAsFixed(decimals);
@@ -113,7 +121,6 @@ String currencyName(String code, String lang) {
 String marketCurrencyCode(String label) {
   final s = label.toUpperCase().trim();
 
-  // لومړی د ISO کوډ معلومول، څو د اسعارو نومونه سره ګډ نه شي.
   final match = RegExp(r'\b([A-Z]{3})\s*/\s*AFN\b').firstMatch(s);
   if (match != null) return match.group(1)!;
 
@@ -124,7 +131,9 @@ String marketCurrencyCode(String label) {
   if (s.contains('SWISS') || s.contains('CHF')) return 'CHF';
   if (s.contains('TOMAN') || s.contains('IRT')) return 'IRT';
   if (s.contains('IRAN') || s.contains('IRR')) return 'IRR';
-  if (s.contains('UAE') || s.contains('DIRHAM') || s.contains('AED')) return 'AED';
+  if (s.contains('UAE') || s.contains('DIRHAM') || s.contains('AED')) {
+    return 'AED';
+  }
   if (s.contains('SAUDI') || s.contains('SAR')) return 'SAR';
   if (s.contains('QATAR') || s.contains('QAR')) return 'QAR';
   if (s.contains('OMAN') || s.contains('OMR')) return 'OMR';
@@ -248,6 +257,11 @@ class _HomePageState extends State<HomePage> {
   String fromCurrency = 'USD';
   String toCurrency = 'AFN';
 
+  // AdMob Banner اعلان
+  BannerAd? bannerAd;
+  bool bannerReady = false;
+  bool bannerRequested = false;
+
   String get lang => widget.language;
 
   String tr(String ps, String fa, String en) {
@@ -293,7 +307,61 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!bannerRequested) {
+      bannerRequested = true;
+      loadBannerAd();
+    }
+  }
+
+  Future<void> loadBannerAd() async {
+    final width = MediaQuery.of(context).size.width.truncate();
+
+    final adaptiveSize =
+        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+      width,
+    );
+
+    if (!mounted || adaptiveSize == null) return;
+
+    final ad = BannerAd(
+      adUnitId: testBannerAdUnitId,
+      request: const AdRequest(),
+      size: adaptiveSize,
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (!mounted) {
+            ad.dispose();
+            return;
+          }
+
+          setState(() {
+            bannerAd = ad as BannerAd;
+            bannerReady = true;
+          });
+        },
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+
+          if (mounted) {
+            setState(() {
+              bannerAd = null;
+              bannerReady = false;
+            });
+          }
+        },
+      ),
+    );
+
+    bannerAd = ad;
+    await ad.load();
+  }
+
+  @override
   void dispose() {
+    bannerAd?.dispose();
     amountController.dispose();
     super.dispose();
   }
@@ -1407,31 +1475,43 @@ class _HomePageState extends State<HomePage> {
         index: page,
         children: pages,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: page,
-        onDestinationSelected: (index) {
-          setState(() => page = index);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.store),
-            label: tr('بازارونه', 'بازارها', 'Markets'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.public),
-            label: tr('نړۍ', 'جهان', 'World'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.currency_exchange),
-            label: tr('تبدیل', 'تبدیل', 'Convert'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings),
-            label: tr('تنظیمات', 'تنظیمات', 'Settings'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.info_outline),
-            label: tr('په اړه', 'درباره', 'About'),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (bannerReady && bannerAd != null)
+            Container(
+              alignment: Alignment.center,
+              width: bannerAd!.size.width.toDouble(),
+              height: bannerAd!.size.height.toDouble(),
+              child: AdWidget(ad: bannerAd!),
+            ),
+          NavigationBar(
+            selectedIndex: page,
+            onDestinationSelected: (index) {
+              setState(() => page = index);
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.store),
+                label: tr('بازارونه', 'بازارها', 'Markets'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.public),
+                label: tr('نړۍ', 'جهان', 'World'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.currency_exchange),
+                label: tr('تبدیل', 'تبدیل', 'Convert'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.settings),
+                label: tr('تنظیمات', 'تنظیمات', 'Settings'),
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.info_outline),
+                label: tr('په اړه', 'درباره', 'About'),
+              ),
+            ],
           ),
         ],
       ),
