@@ -6,20 +6,12 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 const String workerUrl =
     'https://afghani-exchange-api.abdullah-alingari.workers.dev/api/rates';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  try {
-    await MobileAds.instance.initialize();
-  } catch (e) {
-    debugPrint('AdMob initialization error: $e');
-  }
-
   runApp(const AfghaniExchangeApp());
 }
 
@@ -173,74 +165,6 @@ String formatRate(dynamic value) {
   return number >= 100
       ? number.toStringAsFixed(2)
       : number.toStringAsFixed(4);
-}
-
-// Google official test banner ad
-class AdBanner extends StatefulWidget {
-  const AdBanner({super.key});
-
-  @override
-  State<AdBanner> createState() => _AdBannerState();
-}
-
-class _AdBannerState extends State<AdBanner> {
-  BannerAd? bannerAd;
-  bool loaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    loadBanner();
-  }
-
-  void loadBanner() {
-    final ad = BannerAd(
-      adUnitId: 'ca-app-pub-3940256099942544/6300978111',
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          if (!mounted) {
-            ad.dispose();
-            return;
-          }
-          setState(() => loaded = true);
-        },
-        onAdFailedToLoad: (ad, error) {
-          debugPrint('Banner ad failed: $error');
-          ad.dispose();
-          if (mounted) {
-            setState(() {
-              bannerAd = null;
-              loaded = false;
-            });
-          }
-        },
-      ),
-    );
-
-    bannerAd = ad;
-    ad.load();
-  }
-
-  @override
-  void dispose() {
-    bannerAd?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!loaded || bannerAd == null) {
-      return const SizedBox.shrink();
-    }
-
-    return SizedBox(
-      width: bannerAd!.size.width.toDouble(),
-      height: bannerAd!.size.height.toDouble(),
-      child: AdWidget(ad: bannerAd!),
-    );
-  }
 }
 
 class AfghaniExchangeApp extends StatefulWidget {
@@ -583,8 +507,6 @@ class _HomePageState extends State<HomePage> {
             ratesTable(),
           const SizedBox(height: 18),
           converterCard(),
-          const SizedBox(height: 15),
-          const Center(child: AdBanner()),
           if (lastUpdate != null) ...[
             const SizedBox(height: 12),
             Center(
