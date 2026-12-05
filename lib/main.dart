@@ -1,5 +1,3 @@
-Commit message کی دی سه ولیکم
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -102,7 +100,6 @@ double? toNumber(dynamic value) {
   return n;
 }
 
-// ټول نرخونه دوه اعشاریو ته ښودل کېږي.
 String money(dynamic value, {int decimals = 2}) {
   final n = toNumber(value);
   return n == null ? '—' : n.toStringAsFixed(decimals);
@@ -115,7 +112,6 @@ String currencyName(String code, String lang) {
 String marketCurrencyCode(String label) {
   final s = label.toUpperCase().trim();
 
-  // لومړی د ISO کوډ معلومول، څو د اسعارو نومونه سره ګډ نه شي.
   final match = RegExp(r'\b([A-Z]{3})\s*/\s*AFN\b').firstMatch(s);
   if (match != null) return match.group(1)!;
 
