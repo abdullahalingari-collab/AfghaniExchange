@@ -1,3 +1,5 @@
+Commit message کی دی سه ولیکم
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const String workerUrl =
     'https://afghani-exchange-api.abdullah-alingari.workers.dev/api/rates';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const AfghaniExchangeApp());
 }
@@ -28,143 +30,114 @@ const Map<String, String> flags = {
   'KRW': '🇰🇷', 'HKD': '🇭🇰', 'PLN': '🇵🇱', 'CZK': '🇨🇿',
   'HUF': '🇭🇺', 'UAH': '🇺🇦', 'GEL': '🇬🇪', 'AZN': '🇦🇿',
   'KZT': '🇰🇿', 'UZS': '🇺🇿', 'TJS': '🇹🇯', 'TMT': '🇹🇲',
+  'KGS': '🇰🇬', 'MNT': '🇲🇳', 'IDR': '🇮🇩', 'PHP': '🇵🇭',
+  'VND': '🇻🇳', 'MMK': '🇲🇲', 'KHR': '🇰🇭', 'LAK': '🇱🇦',
+  'ARS': '🇦🇷', 'MXN': '🇲🇽', 'CLP': '🇨🇱', 'COP': '🇨🇴',
+  'PEN': '🇵🇪', 'NGN': '🇳🇬', 'KES': '🇰🇪', 'GHS': '🇬🇭',
+  'MAD': '🇲🇦', 'TND': '🇹🇳', 'DZD': '🇩🇿', 'ETB': '🇪🇹',
+  'ILS': '🇮🇱', 'JOD': '🇯🇴', 'LBP': '🇱🇧', 'SYP': '🇸🇾',
+  'YER': '🇾🇪', 'RON': '🇷🇴', 'BGN': '🇧🇬', 'HRK': '🇭🇷',
+  'RSD': '🇷🇸', 'ISK': '🇮🇸', 'ALL': '🇦🇱', 'MDL': '🇲🇩',
+  'XAF': '🌍', 'XOF': '🌍', 'XPF': '🌍', 'XCD': '🌎',
+  'BAM': '🇧🇦', 'BBD': '🇧🇧', 'BMD': '🇧🇲', 'BSD': '🇧🇸',
+  'BND': '🇧🇳', 'BOB': '🇧🇴', 'BWP': '🇧🇼', 'BYN': '🇧🇾',
+  'BZD': '🇧🇿', 'CDF': '🇨🇩', 'CRC': '🇨🇷', 'CUP': '🇨🇺',
+  'CVE': '🇨🇻', 'DJF': '🇩🇯', 'DOP': '🇩🇴', 'ERN': '🇪🇷',
+  'FJD': '🇫🇯', 'GMD': '🇬🇲', 'GNF': '🇬🇳', 'GTQ': '🇬🇹',
+  'GYD': '🇬🇾', 'HNL': '🇭🇳', 'HTG': '🇭🇹', 'JMD': '🇯🇲',
+  'KMF': '🇰🇲', 'KYD': '🇰🇾', 'LRD': '🇱🇷', 'LSL': '🇱🇸',
+  'LYD': '🇱🇾', 'MGA': '🇲🇬', 'MKD': '🇲🇰', 'MOP': '🇲🇴',
+  'MRU': '🇲🇷', 'MUR': '🇲🇺', 'MVR': '🇲🇻', 'MWK': '🇲🇼',
+  'MZN': '🇲🇿', 'NAD': '🇳🇦', 'NIO': '🇳🇮', 'PAB': '🇵🇦',
+  'PGK': '🇵🇬', 'PYG': '🇵🇾', 'RWF': '🇷🇼', 'SBD': '🇸🇧',
+  'SCR': '🇸🇨', 'SDG': '🇸🇩', 'SLE': '🇸🇱', 'SOS': '🇸🇴',
+  'SRD': '🇸🇷', 'SSP': '🇸🇸', 'STN': '🇸🇹', 'SZL': '🇸🇿',
+  'TOP': '🇹🇴', 'TTD': '🇹🇹', 'TWD': '🇹🇼', 'TZS': '🇹🇿',
+  'UGX': '🇺🇬', 'UYU': '🇺🇾', 'VES': '🇻🇪', 'VUV': '🇻🇺',
+  'WST': '🇼🇸', 'ZMW': '🇿🇲', 'ZWG': '🇿🇼', 'ZWL': '🇿🇼',
 };
 
-const Map<String, Map<String, String>> translations = {
+const Map<String, Map<String, String>> currencyNames = {
   'ps': {
-    'appName': 'افغان اسعار',
-    'markets': 'بازارونه',
-    'world': 'نړیوال اسعار',
-    'history': 'تاریخچه',
-    'developer': 'د جوړوونکي په اړه',
-    'bank': 'د افغانستان بانک',
-    'sarai': 'سرای شهزاده',
-    'khorasan': 'خراسان مارکېټ',
-    'kandahar': 'کندهار',
-    'nangarhar': 'ننګرهار',
-    'buy': 'اخیستل',
-    'sell': 'پلورل',
-    'currency': 'اسعار',
-    'refresh': 'تازه کول',
-    'lastUpdate': 'وروستی تازه کېدل',
-    'loading': 'مهرباني وکړئ، انتظار وکړئ...',
-    'error': 'د معلوماتو په ترلاسه کولو کې ستونزه راغله',
-    'noData': 'اوس مهال معلومات نشته',
-    'darkMode': 'تیاره بڼه',
-    'language': 'ژبه',
-    'settings': 'تنظیمات',
-    'converter': 'د اسعارو تبدیل',
-    'amount': 'اندازه',
-    'from': 'له',
-    'to': 'ته',
-    'convert': 'تبدیل',
-    'clearHistory': 'تاریخچه پاکول',
-    'noHistory': 'تر اوسه تاریخچه نشته',
-    'developerName': 'عبدالله ایمن',
-    'changePhoto': 'عکس بدلول',
-    'choosePhoto': 'له ګالري څخه عکس وټاکئ',
-    'cancel': 'لغوه',
-    'save': 'ساتل',
-    'worldRates': 'نړیوال نرخونه',
-    'marketRates': 'د بازار نرخونه',
-    'unit': 'واحد',
-    'transferBuy': 'حواله اخیستل',
-    'transferSell': 'حواله پلورل',
-    'updated': 'تازه شو',
-    'failed': 'تازه کول ناکام شول',
+    'AFN': 'افغانۍ', 'USD': 'امریکایي ډالر', 'EUR': 'یورو',
+    'GBP': 'برتانوي پونډ', 'PKR': 'پاکستانۍ روپۍ',
+    'INR': 'هندي روپۍ', 'IRR': 'ایراني ریال',
+    'IRT': 'ایراني تومان', 'CNY': 'چینایي یوان',
+    'TRY': 'ترکي لیره', 'AED': 'اماراتي درهم',
+    'SAR': 'سعودي ریال', 'QAR': 'قطري ریال',
+    'KWD': 'کویتي دینار', 'CAD': 'کاناډایي ډالر',
+    'AUD': 'اسټرالیایي ډالر', 'JPY': 'جاپاني ین',
+    'CHF': 'سویسي فرانک', 'RUB': 'روسي روبل',
   },
   'fa': {
-    'appName': 'افغان اسعار',
-    'markets': 'بازارها',
-    'world': 'ارزهای جهانی',
-    'history': 'تاریخچه',
-    'developer': 'درباره سازنده',
-    'bank': 'بانک افغانستان',
-    'sarai': 'سرای شهزاده',
-    'khorasan': 'مارکیت خراسان',
-    'kandahar': 'قندهار',
-    'nangarhar': 'ننگرهار',
-    'buy': 'خرید',
-    'sell': 'فروش',
-    'currency': 'ارز',
-    'refresh': 'تازه‌سازی',
-    'lastUpdate': 'آخرین به‌روزرسانی',
-    'loading': 'لطفاً منتظر باشید...',
-    'error': 'در دریافت اطلاعات مشکل به وجود آمد',
-    'noData': 'در حال حاضر اطلاعات موجود نیست',
-    'darkMode': 'حالت تاریک',
-    'language': 'زبان',
-    'settings': 'تنظیمات',
-    'converter': 'تبدیل ارز',
-    'amount': 'مقدار',
-    'from': 'از',
-    'to': 'به',
-    'convert': 'تبدیل',
-    'clearHistory': 'پاک کردن تاریخچه',
-    'noHistory': 'هنوز تاریخچه‌ای وجود ندارد',
-    'developerName': 'عبدالله ایمن',
-    'changePhoto': 'تغییر عکس',
-    'choosePhoto': 'انتخاب عکس از گالری',
-    'cancel': 'لغو',
-    'save': 'ذخیره',
-    'worldRates': 'نرخ‌های جهانی',
-    'marketRates': 'نرخ‌های بازار',
-    'unit': 'واحد',
-    'transferBuy': 'خرید حواله',
-    'transferSell': 'فروش حواله',
-    'updated': 'به‌روزرسانی شد',
-    'failed': 'به‌روزرسانی ناموفق بود',
+    'AFN': 'افغانی', 'USD': 'دالر آمریکایی', 'EUR': 'یورو',
+    'GBP': 'پوند انگلیس', 'PKR': 'روپیه پاکستانی',
+    'INR': 'روپیه هندی', 'IRR': 'ریال ایرانی',
+    'IRT': 'تومان ایرانی', 'CNY': 'یوان چین',
+    'TRY': 'لیره ترکیه', 'AED': 'درهم امارات',
+    'SAR': 'ریال سعودی', 'QAR': 'ریال قطر',
+    'KWD': 'دینار کویت', 'CAD': 'دالر کانادا',
+    'AUD': 'دالر آسترالیا', 'JPY': 'ین جاپان',
+    'CHF': 'فرانک سویس', 'RUB': 'روبل روسیه',
   },
   'en': {
-    'appName': 'Afghani Exchange',
-    'markets': 'Markets',
-    'world': 'World',
-    'history': 'History',
-    'developer': 'Developer',
-    'bank': 'Da Afghanistan Bank',
-    'sarai': 'Sarai Shahzada',
-    'khorasan': 'Khorasan Market',
-    'kandahar': 'Kandahar',
-    'nangarhar': 'Nangarhar',
-    'buy': 'Buy',
-    'sell': 'Sell',
-    'currency': 'Currency',
-    'refresh': 'Refresh',
-    'lastUpdate': 'Last updated',
-    'loading': 'Please wait...',
-    'error': 'Could not load information',
-    'noData': 'No information available',
-    'darkMode': 'Dark mode',
-    'language': 'Language',
-    'settings': 'Settings',
-    'converter': 'Currency converter',
-    'amount': 'Amount',
-    'from': 'From',
-    'to': 'To',
-    'convert': 'Convert',
-    'clearHistory': 'Clear history',
-    'noHistory': 'No history yet',
-    'developerName': 'Abdullah Eman',
-    'changePhoto': 'Change photo',
-    'choosePhoto': 'Choose photo from gallery',
-    'cancel': 'Cancel',
-    'save': 'Save',
-    'worldRates': 'World rates',
-    'marketRates': 'Market rates',
-    'unit': 'Unit',
-    'transferBuy': 'Transfer buy',
-    'transferSell': 'Transfer sell',
-    'updated': 'Updated',
-    'failed': 'Update failed',
+    'AFN': 'Afghan Afghani', 'USD': 'US Dollar', 'EUR': 'Euro',
+    'GBP': 'British Pound', 'PKR': 'Pakistani Rupee',
+    'INR': 'Indian Rupee', 'IRR': 'Iranian Rial',
+    'IRT': 'Iranian Toman', 'CNY': 'Chinese Yuan',
+    'TRY': 'Turkish Lira', 'AED': 'UAE Dirham',
+    'SAR': 'Saudi Riyal', 'QAR': 'Qatari Riyal',
+    'KWD': 'Kuwaiti Dinar', 'CAD': 'Canadian Dollar',
+    'AUD': 'Australian Dollar', 'JPY': 'Japanese Yen',
+    'CHF': 'Swiss Franc', 'RUB': 'Russian Ruble',
   },
 };
 
-String formatRate(dynamic value) {
-  final number = double.tryParse(value.toString());
-  if (number == null) return value.toString();
-  return number >= 100
-      ? number.toStringAsFixed(2)
-      : number.toStringAsFixed(4);
+double? toNumber(dynamic value) {
+  if (value == null) return null;
+  final n = double.tryParse(
+    value.toString().replaceAll(',', '').replaceAll(' ', ''),
+  );
+  if (n == null || !n.isFinite) return null;
+  return n;
+}
+
+// ټول نرخونه دوه اعشاریو ته ښودل کېږي.
+String money(dynamic value, {int decimals = 2}) {
+  final n = toNumber(value);
+  return n == null ? '—' : n.toStringAsFixed(decimals);
+}
+
+String currencyName(String code, String lang) {
+  return currencyNames[lang]?[code] ?? code;
+}
+
+String marketCurrencyCode(String label) {
+  final s = label.toUpperCase().trim();
+
+  // لومړی د ISO کوډ معلومول، څو د اسعارو نومونه سره ګډ نه شي.
+  final match = RegExp(r'\b([A-Z]{3})\s*/\s*AFN\b').firstMatch(s);
+  if (match != null) return match.group(1)!;
+
+  if (s.contains('PAKISTAN') || s.contains('PKR')) return 'PKR';
+  if (s.contains('INDIAN') || s.contains('INR')) return 'INR';
+  if (s.contains('EURO') || s.contains('EUR')) return 'EUR';
+  if (s.contains('POUND') || s.contains('GBP')) return 'GBP';
+  if (s.contains('SWISS') || s.contains('CHF')) return 'CHF';
+  if (s.contains('TOMAN') || s.contains('IRT')) return 'IRT';
+  if (s.contains('IRAN') || s.contains('IRR')) return 'IRR';
+  if (s.contains('UAE') || s.contains('DIRHAM') || s.contains('AED')) return 'AED';
+  if (s.contains('SAUDI') || s.contains('SAR')) return 'SAR';
+  if (s.contains('QATAR') || s.contains('QAR')) return 'QAR';
+  if (s.contains('OMAN') || s.contains('OMR')) return 'OMR';
+  if (s.contains('YUAN') || s.contains('CNY')) return 'CNY';
+  if (s.contains('USD') || s.contains('DOLLAR')) return 'USD';
+  if (s.contains('TURK') || s.contains('TRY')) return 'TRY';
+
+  final codeMatch = RegExp(r'\b([A-Z]{3})\b').firstMatch(s);
+  if (codeMatch != null) return codeMatch.group(1)!;
+
+  return '';
 }
 
 class AfghaniExchangeApp extends StatefulWidget {
@@ -177,7 +150,6 @@ class AfghaniExchangeApp extends StatefulWidget {
 class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
   String language = 'ps';
   bool darkMode = false;
-  bool loaded = false;
 
   @override
   void initState() {
@@ -186,46 +158,28 @@ class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
   }
 
   Future<void> loadSettings() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!mounted) return;
-      setState(() {
-        language = prefs.getString('language') ?? 'ps';
-        darkMode = prefs.getBool('darkMode') ?? false;
-        loaded = true;
-      });
-    } catch (e) {
-      debugPrint('Settings error: $e');
-      if (!mounted) return;
-      setState(() => loaded = true);
-    }
+    final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      language = p.getString('language') ?? 'ps';
+      darkMode = p.getBool('darkMode') ?? false;
+    });
   }
 
-  Future<void> updateLanguage(String value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('language', value);
-    if (!mounted) return;
-    setState(() => language = value);
+  Future<void> setLanguage(String value) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('language', value);
+    if (mounted) setState(() => language = value);
   }
 
-  Future<void> updateDarkMode(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('darkMode', value);
-    if (!mounted) return;
-    setState(() => darkMode = value);
+  Future<void> setTheme(bool value) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('darkMode', value);
+    if (mounted) setState(() => darkMode = value);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!loaded) {
-      return const MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
-      );
-    }
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Afghani Exchange',
@@ -233,33 +187,27 @@ class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF087A3D),
-          brightness: Brightness.light,
+          seedColor: const Color(0xff07834f),
         ),
-        scaffoldBackgroundColor: const Color(0xFFF5F7F5),
+        scaffoldBackgroundColor: const Color(0xfff4f6fa),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF087A3D),
+          backgroundColor: Color(0xff087d50),
           foregroundColor: Colors.white,
-          centerTitle: true,
         ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
+        brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF087A3D),
+          seedColor: const Color(0xff087d50),
           brightness: Brightness.dark,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF064E27),
-          foregroundColor: Colors.white,
-          centerTitle: true,
         ),
       ),
       home: HomePage(
         language: language,
         darkMode: darkMode,
-        onLanguageChanged: updateLanguage,
-        onDarkModeChanged: updateDarkMode,
+        onLanguage: setLanguage,
+        onTheme: setTheme,
       ),
     );
   }
@@ -268,15 +216,15 @@ class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
 class HomePage extends StatefulWidget {
   final String language;
   final bool darkMode;
-  final ValueChanged<String> onLanguageChanged;
-  final ValueChanged<bool> onDarkModeChanged;
+  final ValueChanged<String> onLanguage;
+  final ValueChanged<bool> onTheme;
 
   const HomePage({
     super.key,
     required this.language,
     required this.darkMode,
-    required this.onLanguageChanged,
-    required this.onDarkModeChanged,
+    required this.onLanguage,
+    required this.onTheme,
   });
 
   @override
@@ -284,28 +232,65 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int selectedIndex = 0;
+  int page = 0;
+  bool loading = false;
+  bool offline = false;
+  String error = '';
   String selectedMarket = 'bank';
-  Map<String, dynamic> ratesData = {};
-  bool loading = true;
-  String? errorMessage;
-  DateTime? lastUpdate;
-  List<Map<String, dynamic>> history = [];
-  String? developerPhoto;
-  final TextEditingController amountController = TextEditingController();
+  String updatedAt = '';
+  String worldUpdatedAt = '';
+  bool worldIsStale = false;
+
+  Map<String, dynamic> markets = {};
+  List<dynamic> world = [];
+  String? photoPath;
+
+  final picker = ImagePicker();
+  final amountController = TextEditingController(text: '1');
   String fromCurrency = 'USD';
   String toCurrency = 'AFN';
-  double? convertedAmount;
 
-  String t(String key) =>
-      translations[widget.language]?[key] ??
-      translations['en']![key] ??
-      key;
+  String get lang => widget.language;
+
+  String tr(String ps, String fa, String en) {
+    if (lang == 'fa') return fa;
+    if (lang == 'en') return en;
+    return ps;
+  }
+
+  final Map<String, Map<String, String>> marketLabels = {
+    'bank': {
+      'ps': 'د افغانستان بانک',
+      'fa': 'بانک افغانستان',
+      'en': 'Da Afghanistan Bank',
+    },
+    'sarai': {
+      'ps': 'سرای شهزاده',
+      'fa': 'سرای شهزاده',
+      'en': 'Sarai Shahzada',
+    },
+    'khorasan': {
+      'ps': 'خراسان مارکیټ (هرات)',
+      'fa': 'بازار خراسان (هرات)',
+      'en': 'Khorasan Market (Herat)',
+    },
+    'kandahar': {
+      'ps': 'کندهار مارکیټ',
+      'fa': 'بازار قندهار',
+      'en': 'Kandahar Market',
+    },
+    'nangarhar': {
+      'ps': 'ننګرهار صرافۍ (جلال‌اباد)',
+      'fa': 'صرافی ننگرهار (جلال‌آباد)',
+      'en': 'Nangarhar Exchange (Jalalabad)',
+    },
+  };
 
   @override
   void initState() {
     super.initState();
-    loadSavedData();
+    loadPhoto();
+    loadCachedRates();
     fetchRates();
   }
 
@@ -315,172 +300,558 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  Future<void> loadSavedData() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final savedHistory = prefs.getString('history');
-      if (!mounted) return;
-      setState(() {
-        if (savedHistory != null) {
-          try {
-            history = List<Map<String, dynamic>>.from(
-              jsonDecode(savedHistory),
-            );
-          } catch (_) {
-            history = [];
-          }
-        }
-        developerPhoto = prefs.getString('developerPhoto');
-      });
-    } catch (e) {
-      debugPrint('Saved data error: $e');
+  Future<SharedPreferences> get prefs async =>
+      SharedPreferences.getInstance();
+
+  Future<void> loadPhoto() async {
+    final p = await prefs;
+    final path = p.getString('developerPhoto');
+    if (path != null && File(path).existsSync() && mounted) {
+      setState(() => photoPath = path);
     }
   }
 
-  Future<void> saveHistory() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('history', jsonEncode(history));
+  Future<void> changePhoto() async {
+    try {
+      final image = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+      if (image == null) return;
+
+      final dir = await getApplicationDocumentsDirectory();
+      final saved = await File(image.path).copy(
+        '${dir.path}/developer_photo.jpg',
+      );
+      final p = await prefs;
+      await p.setString('developerPhoto', saved.path);
+
+      if (mounted) setState(() => photoPath = saved.path);
+    } catch (e) {
+      showMessage('$e');
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> loadCachedRates() async {
+    final p = await prefs;
+    final cached = p.getString('cachedRates');
+    if (cached == null) return;
+
+    try {
+      final data = jsonDecode(cached);
+      if (data is! Map || !mounted) return;
+      setState(() {
+        markets = data['markets'] is Map
+            ? Map<String, dynamic>.from(data['markets'])
+            : {};
+        world = data['world'] is List ? data['world'] : [];
+        updatedAt = '${data['checkedAt'] ?? ''}';
+        worldUpdatedAt = '${data['worldUpdatedAt'] ?? ''}';
+        worldIsStale = data['worldIsStale'] == true;
+      });
+    } catch (_) {}
   }
 
   Future<void> fetchRates() async {
     if (mounted) {
       setState(() {
         loading = true;
-        errorMessage = null;
+        error = '';
       });
     }
 
     try {
-      final response = await http
-          .get(Uri.parse(workerUrl))
-          .timeout(const Duration(seconds: 25));
+      final response = await http.get(
+        Uri.parse(workerUrl),
+        headers: {'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 30));
 
       if (response.statusCode != 200) {
         throw Exception('HTTP ${response.statusCode}');
       }
 
-      final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic>) {
-        throw Exception('Invalid response');
+      final data = jsonDecode(response.body);
+      if (data is! Map || data['success'] != true) {
+        throw Exception('Invalid API response');
       }
 
-      if (decoded['success'] == false) {
-        throw Exception(decoded['error'] ?? 'Request failed');
-      }
+      final receivedMarkets = data['markets'];
+      final receivedWorld = data['world'];
 
-      final markets = decoded['markets'];
-      if (markets is! Map) {
-        throw Exception('Markets data not found');
-      }
+      final newMarkets = receivedMarkets is Map
+          ? Map<String, dynamic>.from(receivedMarkets)
+          : <String, dynamic>{};
+      final newWorld = receivedWorld is List
+          ? receivedWorld
+          : <dynamic>[];
+
+      final checked = '${data['checkedAt'] ?? data['updatedAt'] ?? ''}';
+      final worldTime = '${data['worldUpdatedAt'] ?? ''}';
+      final stale = data['worldIsStale'] == true;
+
+      final cacheData = {
+        'markets': newMarkets,
+        'world': newWorld,
+        'checkedAt': checked,
+        'worldUpdatedAt': worldTime,
+        'worldIsStale': stale,
+      };
+
+      final p = await prefs;
+      await p.setString('cachedRates', jsonEncode(cacheData));
 
       if (!mounted) return;
       setState(() {
-        ratesData = Map<String, dynamic>.from(markets);
-        lastUpdate = DateTime.now();
+        markets = newMarkets;
+        world = newWorld;
+        updatedAt = checked;
+        worldUpdatedAt = worldTime;
+        worldIsStale = stale;
+        offline = false;
         loading = false;
+        error = '';
       });
-
-      await addHistorySnapshot();
     } catch (e) {
       if (!mounted) return;
       setState(() {
         loading = false;
-        errorMessage = e.toString();
+        offline = true;
+        error = tr(
+          'مهرباني وکړئ انټرنېټ سره وصل شئ، څو تازه نرخونه ترلاسه کړئ.',
+          'لطفاً برای دریافت نرخ‌های تازه به اینترنت وصل شوید.',
+          'Please connect to the internet to receive updated rates.',
+        );
       });
     }
   }
 
-  Future<void> addHistorySnapshot() async {
-    final snapshot = {
-      'date': DateTime.now().toIso8601String(),
-      'markets': ratesData,
-    };
-    history.insert(0, snapshot);
-    if (history.length > 50) {
-      history = history.take(50).toList();
+  List<Map<String, dynamic>> get selectedRows {
+    final market = markets[selectedMarket];
+    if (market is! Map || market['rows'] is! List) return [];
+
+    return (market['rows'] as List)
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
+  List<String> get currencyCodes {
+    final codes = <String>{'AFN'};
+
+    for (final item in world) {
+      if (item is Map) {
+        final code = '${item['code'] ?? ''}'.toUpperCase();
+        if (RegExp(r'^[A-Z]{3}$').hasMatch(code)) {
+          codes.add(code);
+        }
+      }
     }
-    await saveHistory();
-  }
 
-  Map<String, dynamic> get currentMarketData {
-    final data = ratesData[selectedMarket];
-    if (data is Map<String, dynamic>) return data;
-    if (data is Map) return Map<String, dynamic>.from(data);
-    return {};
-  }
-
-  List<dynamic> get currentRows {
-    final rows = currentMarketData['rows'];
-    return rows is List ? rows : [];
-  }
-
-  String get marketTitle {
-    switch (selectedMarket) {
-      case 'bank':
-        return t('bank');
-      case 'sarai':
-        return t('sarai');
-      case 'khorasan':
-        return t('khorasan');
-      case 'kandahar':
-        return t('kandahar');
-      case 'nangarhar':
-        return t('nangarhar');
-      default:
-        return t('markets');
+    for (final entry in markets.values) {
+      if (entry is Map && entry['rows'] is List) {
+        for (final row in entry['rows']) {
+          if (row is Map) {
+            final code = marketCurrencyCode('${row['label'] ?? ''}');
+            if (code.isNotEmpty) codes.add(code);
+          }
+        }
+      }
     }
+
+    final result = codes.toList()..sort();
+    return result;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection:
-          widget.language == 'en' ? TextDirection.ltr : TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(t('appName')),
-          actions: [
-            IconButton(
-              tooltip: t('refresh'),
-              onPressed: loading ? null : fetchRates,
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ),
-        body: IndexedStack(
-          index: selectedIndex,
-          children: [
-            marketsPage(),
-            worldPage(),
-            historyPage(),
-            developerPage(),
-          ],
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: selectedIndex,
-          onDestinationSelected: (index) {
-            setState(() => selectedIndex = index);
-          },
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.currency_exchange),
-              label: t('markets'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.public),
-              label: t('world'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.history),
-              label: t('history'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.person),
-              label: t('developer'),
-            ),
-          ],
-        ),
+  double? worldRateFor(String code) {
+    if (code == 'AFN') return 1;
+
+    for (final item in world) {
+      if (item is Map &&
+          '${item['code'] ?? ''}'.toUpperCase() == code.toUpperCase()) {
+        return toNumber(item['afnPerUnit']) ??
+            toNumber(item['rate']);
+      }
+    }
+    return null;
+  }
+
+  double? rateFor(String code, {bool useSell = false}) {
+    if (code == 'AFN') return 1;
+
+    for (final row in selectedRows) {
+      final rowCode = marketCurrencyCode('${row['label'] ?? ''}');
+      if (rowCode == code.toUpperCase()) {
+        final value = toNumber(
+          useSell ? row['sell'] : row['buy'],
+        );
+        final unit = toNumber(row['unit']) ?? 1;
+
+        if (value != null && unit > 0) {
+          return value / unit;
+        }
+      }
+    }
+
+    return worldRateFor(code);
+  }
+
+  double? get conversionResult {
+    final amount = toNumber(amountController.text);
+    if (amount == null) return null;
+
+    final fromRate = rateFor(fromCurrency);
+    final toRate = rateFor(toCurrency);
+
+    if (fromRate == null || toRate == null || toRate == 0) {
+      return null;
+    }
+
+    return amount * fromRate / toRate;
+  }
+
+  String formatDate(String value) {
+    if (value.isEmpty) return '—';
+    final date = DateTime.tryParse(value)?.toLocal();
+    if (date == null) return value;
+
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    final h = date.hour.toString().padLeft(2, '0');
+    final min = date.minute.toString().padLeft(2, '0');
+
+    return '$y-$m-$d  $h:$min';
+  }
+
+  Widget notice(String message, Color color) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: color.withOpacity(.12),
+        borderRadius: BorderRadius.circular(10),
       ),
+      child: Text(message, style: TextStyle(color: color)),
+    );
+  }
+
+  Widget marketSelector() {
+    const colors = {
+      'bank': Color(0xff07834f),
+      'sarai': Color(0xff0785c4),
+      'khorasan': Color(0xffe17b09),
+      'kandahar': Color(0xff7944ad),
+      'nangarhar': Color(0xffd83f78),
+    };
+
+    return SizedBox(
+      height: 112,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        children: marketLabels.entries.map((entry) {
+          final active = selectedMarket == entry.key;
+          final color = colors[entry.key]!;
+
+          return GestureDetector(
+            onTap: () => setState(() => selectedMarket = entry.key),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 150,
+              margin: const EdgeInsets.symmetric(
+                horizontal: 5,
+                vertical: 8,
+              ),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(16),
+                border: active
+                    ? Border.all(color: Colors.white, width: 3)
+                    : null,
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withOpacity(.2),
+                    blurRadius: 7,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.account_balance,
+                    color: Colors.white,
+                    size: 25,
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    entry.value[lang] ?? entry.value['en']!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget marketTable() {
+    final rows = selectedRows;
+    final label = marketLabels[selectedMarket]?[lang] ?? selectedMarket;
+    final market = markets[selectedMarket];
+    final rateType = market is Map ? '${market['rateType'] ?? ''}' : '';
+    final stale = market is Map && market['stale'] == true;
+    final description =
+        market is Map ? '${market['rateDescription'] ?? ''}' : '';
+
+    final seen = <String>{};
+    final uniqueRows = <Map<String, dynamic>>[];
+
+    for (final row in rows) {
+      final code = marketCurrencyCode('${row['label'] ?? ''}');
+      final key = code.isEmpty ? '${row['label'] ?? ''}' : code;
+      if (seen.add(key)) uniqueRows.add(row);
+    }
+
+    return Column(
+      children: [
+        Container(
+          margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          padding: const EdgeInsets.all(14),
+          decoration: const BoxDecoration(
+            color: Color(0xff087d50),
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(14),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.currency_exchange, color: Colors.white),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              if (rateType.isNotEmpty)
+                Text(
+                  rateType == 'official'
+                      ? tr('رسمي', 'رسمی', 'Official')
+                      : rateType == 'indicative'
+                          ? tr('اټکلي', 'تقریبی', 'Indicative')
+                          : tr('بازار', 'بازار', 'Market'),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 10,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (description.isNotEmpty)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.all(8),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Text(
+              description,
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ),
+        if (stale)
+          notice(
+            tr(
+              'دا معلومات پخواني دي.',
+              'این معلومات قدیمی است.',
+              'These rates are stale.',
+            ),
+            Colors.orange,
+          ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(
+            vertical: 12,
+            horizontal: 10,
+          ),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Text(tr('اسعار', 'ارز', 'Currency')),
+              ),
+              Expanded(
+                child: Text(
+                  tr('پېر', 'خرید', 'Buy'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  tr('پلور', 'فروش', 'Sell'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (uniqueRows.isEmpty)
+          Card(
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Text(
+                loading
+                    ? tr(
+                        'معلومات ترلاسه کېږي...',
+                        'در حال دریافت معلومات...',
+                        'Loading rates...',
+                      )
+                    : tr(
+                        'د دې بازار نرخونه اوس نشته',
+                        'نرخ این بازار موجود نیست',
+                        'No rates available for this market',
+                      ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ...List.generate(uniqueRows.length, (index) {
+          final row = uniqueRows[index];
+          final title = '${row['label'] ?? ''}';
+          final code = marketCurrencyCode(title);
+          final flag = flags[code] ?? '🌐';
+          final unit = toNumber(row['unit']) ?? 1;
+          final safeUnit = unit > 0 ? unit : 1;
+
+          String showRate(dynamic value) {
+            final n = toNumber(value);
+            if (n == null) return '—';
+            return money(n / safeUnit);
+          }
+
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 13,
+            ),
+            decoration: BoxDecoration(
+              color: index.isEven
+                  ? Theme.of(context).cardColor
+                  : Theme.of(context)
+                      .colorScheme
+                      .surfaceContainerHighest
+                      .withOpacity(.35),
+              border: Border(
+                bottom: BorderSide(
+                  color: Theme.of(context).dividerColor,
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Row(
+                    children: [
+                      Text(
+                        flag,
+                        style: const TextStyle(fontSize: 26),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              currencyName(code, lang),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Theme.of(context).hintColor,
+                                fontSize: 11,
+                              ),
+                            ),
+                            if (unit > 1)
+                              Text(
+                                tr(
+                                  'د هر واحد نرخ',
+                                  'نرخ هر واحد',
+                                  'Per unit',
+                                ),
+                                style: const TextStyle(fontSize: 9),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    showRate(row['buy']),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xff07834f),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    showRate(row['sell']),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xff1598c7),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+        const SizedBox(height: 15),
+      ],
     );
   }
 
@@ -488,437 +859,157 @@ class _HomePageState extends State<HomePage> {
     return RefreshIndicator(
       onRefresh: fetchRates,
       child: ListView(
-        padding: const EdgeInsets.all(14),
-        children: [
-          settingsCard(),
-          const SizedBox(height: 12),
-          marketSelector(),
-          const SizedBox(height: 12),
-          if (loading && ratesData.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(35),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (errorMessage != null && ratesData.isEmpty)
-            errorCard()
-          else if (currentRows.isEmpty)
-            emptyCard()
-          else
-            ratesTable(),
-          const SizedBox(height: 18),
-          converterCard(),
-          if (lastUpdate != null) ...[
-            const SizedBox(height: 12),
-            Center(
-              child: Text(
-                '${t('lastUpdate')}: ${lastUpdate!.toLocal()}',
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget settingsCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.language),
-                const SizedBox(width: 10),
-                Expanded(child: Text(t('language'))),
-                DropdownButton<String>(
-                  value: widget.language,
-                  items: const [
-                    DropdownMenuItem(value: 'ps', child: Text('پښتو')),
-                    DropdownMenuItem(value: 'fa', child: Text('دری')),
-                    DropdownMenuItem(value: 'en', child: Text('English')),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) widget.onLanguageChanged(value);
-                  },
-                ),
-              ],
-            ),
-            const Divider(),
-            Row(
-              children: [
-                const Icon(Icons.dark_mode),
-                const SizedBox(width: 10),
-                Expanded(child: Text(t('darkMode'))),
-                Switch(
-                  value: widget.darkMode,
-                  onChanged: widget.onDarkModeChanged,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget marketSelector() {
-    final markets = [
-      ('bank', t('bank')),
-      ('sarai', t('sarai')),
-      ('khorasan', t('khorasan')),
-      ('kandahar', t('kandahar')),
-      ('nangarhar', t('nangarhar')),
-    ];
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t('marketRates'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: markets.map((market) {
-                return ChoiceChip(
-                  label: Text(market.$2),
-                  selected: selectedMarket == market.$1,
-                  onSelected: (_) {
-                    setState(() => selectedMarket = market.$1);
-                  },
-                );
-              }).toList(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget ratesTable() {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
         children: [
           Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            color: Theme.of(context).colorScheme.primaryContainer,
-            child: Text(
-              marketTitle,
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              columns: [
-                DataColumn(label: Text(t('currency'))),
-                DataColumn(label: Text(t('buy'))),
-                DataColumn(label: Text(t('sell'))),
-              ],
-              rows: currentRows.map((item) {
-                final row = item is Map
-                    ? Map<String, dynamic>.from(item)
-                    : <String, dynamic>{};
-                final label =
-                    (row['label'] ?? row['currency'] ?? '').toString();
-                final currency = label.split('/').first;
-                final flag = flags[currency] ?? '🌍';
-
-                return DataRow(
-                  cells: [
-                    DataCell(Text('$flag  $label')),
-                    DataCell(Text(formatRate(row['buy'] ?? '-'))),
-                    DataCell(Text(formatRate(row['sell'] ?? '-'))),
-                  ],
-                );
-              }).toList(),
-            ),
-          ),
-          if (loading)
-            const LinearProgressIndicator(minHeight: 2),
-          if (currentMarketData['updatedAt'] != null)
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Text(
-                '${t('lastUpdate')}: ${currentMarketData['updatedAt']}',
-                style: Theme.of(context).textTheme.bodySmall,
+            margin: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xff087d50), Color(0xff0754a5)],
               ),
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: Row(
+              children: [
+                const Text('🇦🇫', style: TextStyle(fontSize: 38)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Afghani Exchange',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        tr(
+                          'د اسعارو نرخونه',
+                          'نرخ اسعار',
+                          'Currency exchange rates',
+                        ),
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: fetchRates,
+                  icon: const Icon(Icons.refresh, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          if (offline) notice(error, Colors.red),
+          if (!offline && error.isNotEmpty) notice(error, Colors.orange),
+          if (updatedAt.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 15,
+                vertical: 5,
+              ),
+              child: Text(
+                '${tr('وروستی تازه کول', 'آخرین بروزرسانی', 'Last checked')}: ${formatDate(updatedAt)}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+          marketSelector(),
+          marketTable(),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(18),
+              child: Center(child: CircularProgressIndicator()),
             ),
         ],
       ),
     );
-  }
-
-  Widget errorCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const Icon(Icons.cloud_off, size: 42),
-            const SizedBox(height: 10),
-            Text(t('error')),
-            const SizedBox(height: 10),
-            Text(
-              errorMessage ?? '',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: fetchRates,
-              icon: const Icon(Icons.refresh),
-              label: Text(t('refresh')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget emptyCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Center(
-          child: Column(
-            children: [
-              const Icon(Icons.info_outline, size: 40),
-              const SizedBox(height: 8),
-              Text(t('noData')),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: fetchRates,
-                icon: const Icon(Icons.refresh),
-                label: Text(t('refresh')),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget converterCard() {
-    final currencies = flags.keys.toList();
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t('converter'),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: amountController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: t('amount'),
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.calculate),
-              ),
-              onChanged: (_) => setState(() => convertedAmount = null),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: fromCurrency,
-                    decoration: InputDecoration(
-                      labelText: t('from'),
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: currencies.map((code) {
-                      return DropdownMenuItem(
-                        value: code,
-                        child: Text('${flags[code]} $code'),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() {
-                          fromCurrency = value;
-                          convertedAmount = null;
-                        });
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.swap_horiz),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: toCurrency,
-                    decoration: InputDecoration(
-                      labelText: t('to'),
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: currencies.map((code) {
-                      return DropdownMenuItem(
-                        value: code,
-                        child: Text('${flags[code]} $code'),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() {
-                          toCurrency = value;
-                          convertedAmount = null;
-                        });
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: convertCurrency,
-                child: Text(t('convert')),
-              ),
-            ),
-            if (convertedAmount != null) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '${convertedAmount!.toStringAsFixed(4)} $toCurrency',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  void convertCurrency() {
-    final amount = double.tryParse(amountController.text.trim());
-    if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('amount'))),
-      );
-      return;
-    }
-
-    final world = ratesData['world'];
-    final rates = world is Map ? world['rates'] : null;
-    if (rates is! Map) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('noData'))),
-      );
-      return;
-    }
-
-    final fromRate = double.tryParse(rates[fromCurrency].toString());
-    final toRate = double.tryParse(rates[toCurrency].toString());
-
-    if (fromRate == null || toRate == null || fromRate == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('noData'))),
-      );
-      return;
-    }
-
-    setState(() {
-      convertedAmount = amount / fromRate * toRate;
-    });
   }
 
   Widget worldPage() {
-    final world = ratesData['world'];
-    final rates = world is Map ? world['rates'] : null;
-
-    if (loading && ratesData.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (rates is! Map || rates.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.public, size: 48),
-            const SizedBox(height: 12),
-            Text(t('noData')),
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: fetchRates,
-              icon: const Icon(Icons.refresh),
-              label: Text(t('refresh')),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final entries = rates.entries.toList()
-      ..sort((a, b) => a.key.toString().compareTo(b.key.toString()));
+    final items = world.whereType<Map>().toList()
+      ..sort((a, b) => '${a['code']}'.compareTo('${b['code']}'));
 
     return RefreshIndicator(
       onRefresh: fetchRates,
       child: ListView(
-        padding: const EdgeInsets.all(14),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  const Icon(Icons.public, size: 32),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      t('worldRates'),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: fetchRates,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ],
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              tr(
+                'د نړۍ ټول موجود اسعار',
+                'تمام ارزهای موجود جهان',
+                'World currencies',
+              ),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
               ),
             ),
           ),
-          ...entries.map((entry) {
+          if (worldIsStale)
+            notice(
+              tr(
+                'د نړۍ نرخونه تازه نه دي.',
+                'نرخ‌های جهانی تازه نیستند.',
+                'World rates are not fresh.',
+              ),
+              Colors.orange,
+            ),
+          if (worldUpdatedAt.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                '${tr('د نړۍ د نرخونو وخت', 'زمان نرخ‌های جهانی', 'World rates update')}: ${formatDate(worldUpdatedAt)}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+          if (items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                tr(
+                  'اوس مهال معلومات نشته',
+                  'معلومات موجود نیست',
+                  'No data available',
+                ),
+              ),
+            ),
+          ...items.map((item) {
+            final code = '${item['code'] ?? ''}'.toUpperCase();
+            final rate = item['afnPerUnit'] ?? item['rate'];
+
             return Card(
+              margin: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 3,
+              ),
               child: ListTile(
                 leading: Text(
-                  flags[entry.key.toString()] ?? '🌍',
-                  style: const TextStyle(fontSize: 25),
+                  flags[code] ?? '🌐',
+                  style: const TextStyle(fontSize: 28),
                 ),
-                title: Text(entry.key.toString()),
-                trailing: Text(
-                  formatRate(entry.value),
+                title: Text(
+                  '$code/AFN',
                   style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(currencyName(code, lang)),
+                trailing: Text(
+                  money(rate),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Color(0xff9b59b6),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             );
@@ -928,177 +1019,424 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget historyPage() {
-    return Column(
+  Widget currencyDropdown({
+    required String value,
+    required ValueChanged<String?> onChanged,
+    required String label,
+  }) {
+    final codes = currencyCodes;
+    final safeValue = codes.contains(value) ? value : 'AFN';
+
+    return DropdownButtonFormField<String>(
+      value: safeValue,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        prefixIcon: const Icon(Icons.currency_exchange),
+      ),
+      items: codes.map((code) {
+        return DropdownMenuItem(
+          value: code,
+          child: Text(
+            '${flags[code] ?? '🌐'}  $code - ${currencyName(code, lang)}',
+            overflow: TextOverflow.ellipsis,
+          ),
+        );
+      }).toList(),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget converterPage() {
+    final result = conversionResult;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
       children: [
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  t('history'),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: history.isEmpty ? null : clearHistory,
-                icon: const Icon(Icons.delete_outline),
-                label: Text(t('clearHistory')),
-              ),
-            ],
+        Text(
+          tr(
+            'د اسعارو تبدیلول',
+            'تبدیل اسعار',
+            'Currency converter',
+          ),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 21,
           ),
         ),
-        Expanded(
-          child: history.isEmpty
-              ? Center(child: Text(t('noHistory')))
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: history.length,
-                  itemBuilder: (context, index) {
-                    final item = history[index];
-                    final date = DateTime.tryParse(
-                      item['date']?.toString() ?? '',
-                    );
-                    final markets = item['markets'];
-                    final bank = markets is Map ? markets['bank'] : null;
-                    final rows = bank is Map ? bank['rows'] : null;
-
-                    String usd = '-';
-                    if (rows is List) {
-                      for (final row in rows) {
-                        if (row is Map &&
-                            row['label'].toString().startsWith('USD')) {
-                          usd = formatRate(row['sell'] ?? '-');
-                          break;
-                        }
-                      }
-                    }
-
-                    return Card(
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          child: Icon(Icons.history),
-                        ),
-                        title: Text(
-                          date?.toLocal().toString() ?? '-',
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                        subtitle: Text('USD: $usd AFN'),
-                      ),
-                    );
+        const SizedBox(height: 15),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                TextField(
+                  controller: amountController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: tr('مقدار', 'مقدار', 'Amount'),
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.payments),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 16),
+                currencyDropdown(
+                  value: fromCurrency,
+                  label: tr(
+                    'له کوم اسعارو',
+                    'از کدام ارز',
+                    'From currency',
+                  ),
+                  onChanged: (v) {
+                    if (v != null) setState(() => fromCurrency = v);
                   },
                 ),
+                const SizedBox(height: 12),
+                IconButton.filled(
+                  onPressed: () {
+                    setState(() {
+                      final old = fromCurrency;
+                      fromCurrency = toCurrency;
+                      toCurrency = old;
+                    });
+                  },
+                  icon: const Icon(Icons.swap_vert),
+                ),
+                const SizedBox(height: 12),
+                currencyDropdown(
+                  value: toCurrency,
+                  label: tr(
+                    'کوم اسعارو ته',
+                    'به کدام ارز',
+                    'To currency',
+                  ),
+                  onChanged: (v) {
+                    if (v != null) setState(() => toCurrency = v);
+                  },
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xff07834f),
+                        Color(0xff13a66a),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        tr('پایله', 'نتیجه', 'Result'),
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        result == null
+                            ? '—'
+                            : '${money(result)} $toCurrency',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  tr(
+                    'حساب د ټاکل شوي بازار د پېر نرخ او د اړتیا پر مهال د نړیوال مرجع نرخ پر بنسټ کېږي.',
+                    'محاسبه بر اساس نرخ خرید بازار انتخاب‌شده و در صورت نیاز نرخ مرجع جهانی انجام می‌شود.',
+                    'Conversion uses the selected market buy rate and falls back to the world reference rate when needed.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12),
+                ),
+                if (worldIsStale)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(
+                      tr(
+                        'یادونه: نړیوال نرخونه زاړه دي.',
+                        'توجه: نرخ‌های جهانی قدیمی هستند.',
+                        'Note: World reference rates are stale.',
+                      ),
+                      style: const TextStyle(
+                        color: Colors.orange,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Future<void> clearHistory() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(t('clearHistory')),
-        content: Text(t('clearHistory')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(t('cancel')),
+  Widget settingsPage() {
+    return ListView(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            tr('تنظیمات', 'تنظیمات', 'Settings'),
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(t('clearHistory')),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.dark_mode),
+          title: Text(tr('تیاره بڼه', 'حالت تاریک', 'Dark mode')),
+          value: widget.darkMode,
+          onChanged: widget.onTheme,
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.language),
+          title: Text(tr('ژبه', 'زبان', 'Language')),
+          subtitle: Text(
+            lang == 'ps' ? 'پښتو' : lang == 'fa' ? 'دری' : 'English',
           ),
-        ],
-      ),
+        ),
+        RadioListTile<String>(
+          value: 'ps',
+          groupValue: lang,
+          title: const Text('🇦🇫 پښتو'),
+          onChanged: (v) {
+            if (v != null) widget.onLanguage(v);
+          },
+        ),
+        RadioListTile<String>(
+          value: 'fa',
+          groupValue: lang,
+          title: const Text('🇦🇫 دری'),
+          onChanged: (v) {
+            if (v != null) widget.onLanguage(v);
+          },
+        ),
+        RadioListTile<String>(
+          value: 'en',
+          groupValue: lang,
+          title: const Text('🇬🇧 English'),
+          onChanged: (v) {
+            if (v != null) widget.onLanguage(v);
+          },
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.refresh),
+          title: Text(
+            tr('نرخونه تازه کړه', 'بروزرسانی نرخ‌ها', 'Refresh rates'),
+          ),
+          onTap: fetchRates,
+        ),
+      ],
     );
-
-    if (confirm == true) {
-      setState(() => history.clear());
-      await saveHistory();
-    }
   }
 
-  Widget developerPage() {
+  Widget aboutPage() {
     return ListView(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       children: [
-        const SizedBox(height: 20),
+        const SizedBox(height: 15),
         Center(
           child: GestureDetector(
-            onTap: pickDeveloperPhoto,
+            onTap: changePhoto,
             child: CircleAvatar(
-              radius: 65,
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              backgroundImage: developerPhoto != null
-                  ? FileImage(File(developerPhoto!))
-                  : null,
-              child: developerPhoto == null
-                  ? const Icon(Icons.person, size: 70)
+              radius: 58,
+              backgroundColor: Colors.green,
+              backgroundImage:
+                  photoPath != null ? FileImage(File(photoPath!)) : null,
+              child: photoPath == null
+                  ? const Icon(
+                      Icons.person,
+                      size: 60,
+                      color: Colors.white,
+                    )
                   : null,
             ),
           ),
         ),
-        const SizedBox(height: 14),
         Center(
-          child: Text(
-            t('developerName'),
-            style: Theme.of(context).textTheme.headlineSmall,
+          child: TextButton.icon(
+            onPressed: changePhoto,
+            icon: const Icon(Icons.camera_alt),
+            label: Text(
+              tr('عکس بدل کړئ', 'تغییر عکس', 'Change photo'),
+            ),
           ),
         ),
-        const SizedBox(height: 8),
+        const Center(
+          child: Text(
+            'Abdullah Eman',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
         Center(
           child: Text(
-            'Afghani Exchange',
-            style: Theme.of(context).textTheme.titleMedium,
+            tr(
+              'د اپلیکیشن جوړوونکی',
+              'سازنده اپلیکیشن',
+              'App Developer',
+            ),
           ),
         ),
         const SizedBox(height: 20),
         Card(
-          child: ListTile(
-            leading: const Icon(Icons.photo_camera),
-            title: Text(t('changePhoto')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: pickDeveloperPhoto,
+          child: Padding(
+            padding: const EdgeInsets.all(17),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr(
+                    'د افغانۍ تاریخ',
+                    'تاریخ افغانی',
+                    'History of the Afghani',
+                  ),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  tr(
+                    'افغانۍ د افغانستان ملي پیسه ده. په ۱۳۰۴ لمریز کال کې د افغانستان د رسمي پیسو په توګه معرفي شوه او د پخوانۍ افغانۍ روپۍ ځای یې ونیو. افغانۍ زموږ د اقتصادي خپلواکۍ او ملي هویت یوه مهمه نښه ده.',
+                    'افغانی پول ملی افغانستان است. در سال ۱۳۰۴ خورشیدی به عنوان پول رسمی افغانستان معرفی شد و جای روپیهٔ افغانی را گرفت. افغانی نماد مهم هویت ملی و استقلال اقتصادی ما است.',
+                    'The Afghani is the national currency of Afghanistan. It was introduced in 1925 as the country’s official currency, replacing the Afghan rupee. It is an important symbol of our national identity and economic independence.',
+                  ),
+                  style: const TextStyle(height: 1.7),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 12),
         Card(
-          child: ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text(t('appName')),
-            subtitle: const Text('Afghani Exchange'),
+          color: Theme.of(context).colorScheme.primaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                const Text('🇦🇫', style: TextStyle(fontSize: 38)),
+                const SizedBox(height: 8),
+                Text(
+                  tr(
+                    'افغانۍ زموږ ملي هویت دی!',
+                    'افغانی هویت ملی ماست!',
+                    'The Afghani is our national identity!',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  tr(
+                    'راکړه ورکړه په خپله ملي افغانۍ وکړو او د خپل هېواد له اقتصاد څخه ملاتړ وکړو.',
+                    'معاملات خود را با پول ملی افغانی انجام دهیم و از اقتصاد کشور خود حمایت کنیم.',
+                    'Let us make our transactions in our national currency, the Afghani, and support our country’s economy.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(height: 1.6),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Center(
+          child: Text(
+            'Afghani Exchange',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Future<void> pickDeveloperPhoto() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      marketsPage(),
+      worldPage(),
+      converterPage(),
+      settingsPage(),
+      aboutPage(),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: false,
+        title: const Text(
+          '🇦🇫 Afghani Exchange',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: fetchRates,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: IndexedStack(
+        index: page,
+        children: pages,
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: page,
+        onDestinationSelected: (index) {
+          setState(() => page = index);
+        },
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.store),
+            label: tr('بازارونه', 'بازارها', 'Markets'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.public),
+            label: tr('نړۍ', 'جهان', 'World'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.currency_exchange),
+            label: tr('تبدیل', 'تبدیل', 'Convert'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings),
+            label: tr('تنظیمات', 'تنظیمات', 'Settings'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.info_outline),
+            label: tr('په اړه', 'درباره', 'About'),
+          ),
+        ],
+      ),
     );
-
-    if (picked == null) return;
-
-    try {
-      final directory = await getApplicationDocumentsDirectory();
-      final savedFile = await File(picked.path).copy(
-        '${directory.path}/developer_profile.jpg',
-      );
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('developerPhoto', savedFile.path);
-
-      if (!mounted) return;
-      setState(() => developerPhoto = savedFile.path);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
-    }
   }
 }
