@@ -11,21 +11,14 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 const String workerUrl =
     'https://afghani-exchange-api.abdullah-alingari.workers.dev/api/rates';
 
-// Google official TEST banner ID.
-// د Play Store لپاره به وروسته خپل اصلي ID ورواچوو.
+// د Google رسمي ازمایښتي Banner اعلان
 const String testBannerAdUnitId =
     'ca-app-pub-3940256099942544/6300978111';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // AdMob په خوندي ډول پیلول.
-  try {
-    await MobileAds.instance.initialize();
-  } catch (e) {
-    debugPrint('AdMob initialization failed: $e');
-  }
-
+  // اپ لومړی پرانیستل کېږي؛ AdMob وروسته فعالېږي.
   runApp(const AfghaniExchangeApp());
 }
 
@@ -1459,7 +1452,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-// خوندي ازمایښتي Banner اعلان
+// خوندي Banner اعلان: لومړی اپ پرانیستل کېږي، بیا اعلان فعالېږي.
 class SafeBannerAd extends StatefulWidget {
   const SafeBannerAd({super.key});
 
@@ -1469,30 +1462,42 @@ class SafeBannerAd extends StatefulWidget {
 
 class _SafeBannerAdState extends State<SafeBannerAd> {
   BannerAd? bannerAd;
-  bool adFailed = false;
+
+  // AdMob یوازې یو ځل Initialize کېږي.
+  static Future<InitializationStatus>? initialization;
 
   @override
   void initState() {
     super.initState();
-    loadBanner();
+
+    // اعلان د اپ له پرانیستلو درې ثانیې وروسته پیل کېږي.
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        loadBanner();
+      }
+    });
   }
 
-  void loadBanner() {
+  Future<void> loadBanner() async {
     try {
+      initialization ??= MobileAds.instance.initialize();
+      await initialization;
+
+      if (!mounted) return;
+
       final ad = BannerAd(
         adUnitId: testBannerAdUnitId,
         size: AdSize.banner,
         request: const AdRequest(),
         listener: BannerAdListener(
-          onAdLoaded: (Ad ad) {
+          onAdLoaded: (Ad loadedAd) {
             if (!mounted) {
-              ad.dispose();
+              loadedAd.dispose();
               return;
             }
 
             setState(() {
-              bannerAd = ad as BannerAd;
-              adFailed = false;
+              bannerAd = loadedAd as BannerAd;
             });
           },
           onAdFailedToLoad: (Ad ad, LoadAdError error) {
@@ -1502,22 +1507,15 @@ class _SafeBannerAdState extends State<SafeBannerAd> {
             if (mounted) {
               setState(() {
                 bannerAd = null;
-                adFailed = true;
               });
             }
           },
         ),
       );
 
-      ad.load();
+      await ad.load();
     } catch (e) {
-      debugPrint('Ad loading error: $e');
-      if (mounted) {
-        setState(() {
-          bannerAd = null;
-          adFailed = true;
-        });
-      }
+      debugPrint('AdMob initialization/loading error: $e');
     }
   }
 
@@ -1535,10 +1533,12 @@ class _SafeBannerAdState extends State<SafeBannerAd> {
       return const SizedBox.shrink();
     }
 
-    return SizedBox(
-      width: ad.size.width.toDouble(),
-      height: ad.size.height.toDouble(),
-      child: AdWidget(ad: ad),
+    return Center(
+      child: SizedBox(
+        width: ad.size.width.toDouble(),
+        height: ad.size.height.toDouble(),
+        child: AdWidget(ad: ad),
+      ),
     );
   }
 }
