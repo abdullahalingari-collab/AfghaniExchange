@@ -6,12 +6,26 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 const String workerUrl =
     'https://afghani-exchange-api.abdullah-alingari.workers.dev/api/rates';
 
-void main() {
+// Google official TEST banner ID.
+// د Play Store لپاره به وروسته خپل اصلي ID ورواچوو.
+const String testBannerAdUnitId =
+    'ca-app-pub-3940256099942544/6300978111';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // AdMob په خوندي ډول پیلول.
+  try {
+    await MobileAds.instance.initialize();
+  } catch (e) {
+    debugPrint('AdMob initialization failed: $e');
+  }
+
   runApp(const AfghaniExchangeApp());
 }
 
@@ -1405,34 +1419,126 @@ class _HomePageState extends State<HomePage> {
         index: page,
         children: pages,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: page,
-        onDestinationSelected: (index) {
-          setState(() => page = index);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.store),
-            label: tr('بازارونه', 'بازارها', 'Markets'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.public),
-            label: tr('نړۍ', 'جهان', 'World'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.currency_exchange),
-            label: tr('تبدیل', 'تبدیل', 'Convert'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings),
-            label: tr('تنظیمات', 'تنظیمات', 'Settings'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.info_outline),
-            label: tr('په اړه', 'درباره', 'About'),
-          ),
-        ],
+      bottomNavigationBar: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            NavigationBar(
+              selectedIndex: page,
+              onDestinationSelected: (index) {
+                setState(() => page = index);
+              },
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.store),
+                  label: tr('بازارونه', 'بازارها', 'Markets'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.public),
+                  label: tr('نړۍ', 'جهان', 'World'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.currency_exchange),
+                  label: tr('تبدیل', 'تبدیل', 'Convert'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.settings),
+                  label: tr('تنظیمات', 'تنظیمات', 'Settings'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.info_outline),
+                  label: tr('په اړه', 'درباره', 'About'),
+                ),
+              ],
+            ),
+            const SafeBannerAd(),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+// خوندي ازمایښتي Banner اعلان
+class SafeBannerAd extends StatefulWidget {
+  const SafeBannerAd({super.key});
+
+  @override
+  State<SafeBannerAd> createState() => _SafeBannerAdState();
+}
+
+class _SafeBannerAdState extends State<SafeBannerAd> {
+  BannerAd? bannerAd;
+  bool adFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadBanner();
+  }
+
+  void loadBanner() {
+    try {
+      final ad = BannerAd(
+        adUnitId: testBannerAdUnitId,
+        size: AdSize.banner,
+        request: const AdRequest(),
+        listener: BannerAdListener(
+          onAdLoaded: (Ad ad) {
+            if (!mounted) {
+              ad.dispose();
+              return;
+            }
+
+            setState(() {
+              bannerAd = ad as BannerAd;
+              adFailed = false;
+            });
+          },
+          onAdFailedToLoad: (Ad ad, LoadAdError error) {
+            debugPrint('Ad failed to load: $error');
+            ad.dispose();
+
+            if (mounted) {
+              setState(() {
+                bannerAd = null;
+                adFailed = true;
+              });
+            }
+          },
+        ),
+      );
+
+      ad.load();
+    } catch (e) {
+      debugPrint('Ad loading error: $e');
+      if (mounted) {
+        setState(() {
+          bannerAd = null;
+          adFailed = true;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    bannerAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ad = bannerAd;
+
+    if (ad == null) {
+      return const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      width: ad.size.width.toDouble(),
+      height: ad.size.height.toDouble(),
+      child: AdWidget(ad: ad),
     );
   }
 }
