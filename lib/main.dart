@@ -15,9 +15,24 @@ const String workerUrl =
 const String testBannerAdUnitId =
     'ca-app-pub-3940256099942544/6300978111';
 
+// د AdMob پیل په خوندي ډول
+Future<void> adsInitialization = Future.value();
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  adsInitialization = initializeAdsSafely();
+
   runApp(const AfghaniExchangeApp());
+}
+
+Future<void> initializeAdsSafely() async {
+  try {
+    await MobileAds.instance.initialize();
+    debugPrint('AdMob initialized successfully');
+  } catch (e) {
+    debugPrint('AdMob initialization error: $e');
+  }
 }
 
 const Map<String, String> flags = {
@@ -297,7 +312,6 @@ class _HomePageState extends State<HomePage> {
     loadHistory();
     fetchRates();
 
-    // نرخونه هره یوه دقیقه تازه کېږي.
     refreshTimer = Timer.periodic(
       const Duration(minutes: 1),
       (_) => fetchRates(),
@@ -1475,23 +1489,24 @@ class _SafeBannerAdState extends State<SafeBannerAd> {
   bool loaded = false;
   bool started = false;
 
-  static Future<InitializationStatus>? initialization;
-
   @override
   void initState() {
     super.initState();
+
     Future.delayed(const Duration(seconds: 4), () {
-      if (mounted) loadBanner();
+      if (mounted) {
+        loadBanner();
+      }
     });
   }
 
   Future<void> loadBanner() async {
-    if (started) return;
+    if (started || !mounted) return;
+
     started = true;
 
     try {
-      initialization ??= MobileAds.instance.initialize();
-      await initialization;
+      await adsInitialization;
 
       if (!mounted) return;
 
@@ -1505,14 +1520,17 @@ class _SafeBannerAdState extends State<SafeBannerAd> {
               loadedAd.dispose();
               return;
             }
+
             setState(() {
               bannerAd = loadedAd as BannerAd;
               loaded = true;
             });
           },
           onAdFailedToLoad: (Ad ad, LoadAdError error) {
-            debugPrint('Ad failed to load: $error');
+            debugPrint('Banner Ad failed: $error');
+
             ad.dispose();
+
             if (mounted) {
               setState(() {
                 bannerAd = null;
@@ -1527,10 +1545,14 @@ class _SafeBannerAdState extends State<SafeBannerAd> {
       await ad.load();
     } catch (e) {
       debugPrint('AdMob error: $e');
+
       bannerAd?.dispose();
       bannerAd = null;
+
       if (mounted) {
-        setState(() => loaded = false);
+        setState(() {
+          loaded = false;
+        });
       }
     }
   }
