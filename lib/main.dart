@@ -15,15 +15,17 @@ const String workerUrl =
 const String testBannerAdUnitId =
     'ca-app-pub-3940256099942544/6300978111';
 
-// د AdMob پیل په خوندي ډول
+// AdMob به د اپ له لومړي ښکاره کېدو وروسته پیلېږي.
 Future<void> adsInitialization = Future.value();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  adsInitialization = initializeAdsSafely();
-
   runApp(const AfghaniExchangeApp());
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    adsInitialization = initializeAdsSafely();
+  });
 }
 
 Future<void> initializeAdsSafely() async {
