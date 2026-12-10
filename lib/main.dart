@@ -15,25 +15,26 @@ const String workerUrl =
 const String testBannerAdUnitId =
     'ca-app-pub-3940256099942544/6300978111';
 
-// AdMob به د اپ له لومړي ښکاره کېدو وروسته پیلېږي.
+// د AdMob د پیل حالت
 Future<void> adsInitialization = Future.value();
 
-void main() {
+// AdMob د اپ له runApp څخه مخکې پیلېږي.
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(const AfghaniExchangeApp());
+  adsInitialization = initializeAdsSafely();
+  await adsInitialization;
 
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    adsInitialization = initializeAdsSafely();
-  });
+  runApp(const AfghaniExchangeApp());
 }
 
 Future<void> initializeAdsSafely() async {
   try {
     await MobileAds.instance.initialize();
     debugPrint('AdMob initialized successfully');
-  } catch (e) {
+  } catch (e, stackTrace) {
     debugPrint('AdMob initialization error: $e');
+    debugPrint('$stackTrace');
   }
 }
 
@@ -174,12 +175,16 @@ class _AfghaniExchangeAppState extends State<AfghaniExchangeApp> {
   }
 
   Future<void> loadSettings() async {
-    final p = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      language = p.getString('language') ?? 'ps';
-      darkMode = p.getBool('darkMode') ?? false;
-    });
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() {
+        language = p.getString('language') ?? 'ps';
+        darkMode = p.getBool('darkMode') ?? false;
+      });
+    } catch (e) {
+      debugPrint('Settings load error: $e');
+    }
   }
 
   Future<void> setLanguage(String value) async {
@@ -331,10 +336,14 @@ class _HomePageState extends State<HomePage> {
       SharedPreferences.getInstance();
 
   Future<void> loadPhoto() async {
-    final p = await prefs;
-    final path = p.getString('developerPhoto');
-    if (path != null && File(path).existsSync() && mounted) {
-      setState(() => photoPath = path);
+    try {
+      final p = await prefs;
+      final path = p.getString('developerPhoto');
+      if (path != null && File(path).existsSync() && mounted) {
+        setState(() => photoPath = path);
+      }
+    } catch (e) {
+      debugPrint('Photo load error: $e');
     }
   }
 
@@ -367,11 +376,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> loadHistory() async {
-    final p = await prefs;
-    final saved = p.getString('history');
-    if (saved == null) return;
-
     try {
+      final p = await prefs;
+      final saved = p.getString('history');
+      if (saved == null) return;
+
       final decoded = jsonDecode(saved);
       if (decoded is List && mounted) {
         setState(() {
@@ -382,7 +391,9 @@ class _HomePageState extends State<HomePage> {
               .toList();
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('History load error: $e');
+    }
   }
 
   Future<void> saveHistory() async {
@@ -415,11 +426,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> loadCachedRates() async {
-    final p = await prefs;
-    final cached = p.getString('cachedRates');
-    if (cached == null) return;
-
     try {
+      final p = await prefs;
+      final cached = p.getString('cachedRates');
+      if (cached == null) return;
+
       final data = jsonDecode(cached);
       if (data is! Map || !mounted) return;
       setState(() {
@@ -431,7 +442,9 @@ class _HomePageState extends State<HomePage> {
         worldUpdatedAt = '${data['worldUpdatedAt'] ?? ''}';
         worldIsStale = data['worldIsStale'] == true;
       });
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Cached rates load error: $e');
+    }
   }
 
   Future<void> fetchRates() async {
@@ -503,6 +516,7 @@ class _HomePageState extends State<HomePage> {
 
       await addHistoryRecord();
     } catch (e) {
+      debugPrint('Rates fetch error: $e');
       if (!mounted) return;
       setState(() {
         loading = false;
@@ -1530,7 +1544,6 @@ class _SafeBannerAdState extends State<SafeBannerAd> {
           },
           onAdFailedToLoad: (Ad ad, LoadAdError error) {
             debugPrint('Banner Ad failed: $error');
-
             ad.dispose();
 
             if (mounted) {
@@ -1545,8 +1558,9 @@ class _SafeBannerAdState extends State<SafeBannerAd> {
 
       bannerAd = ad;
       await ad.load();
-    } catch (e) {
-      debugPrint('AdMob error: $e');
+    } catch (e, stackTrace) {
+      debugPrint('AdMob banner error: $e');
+      debugPrint('$stackTrace');
 
       bannerAd?.dispose();
       bannerAd = null;
